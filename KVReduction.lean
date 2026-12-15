@@ -5,7 +5,7 @@ Conditional formalization of an elementary remark on
 S. Yingchareonthawornchai and G. Zuzic, *Constant-Time Dynamic Dictionaries Need
 Randomness*, arXiv:2612.15100v1 (Theorems 1.1, 1.2 and 1.3(a)).
 
-The authors' Lean development (cslib-frontier commit 50d84f40) is not public, so the
+The authors' Lean development (built on cslib-frontier commit 50d84f40) is not public, so the
 three membership theorems enter here as hypotheses. What is proved is the reduction:
 a deterministic key-value dictionary `D` gives the membership structure
 `insert x := D.insert x v₀`, `lookup x := (D.lookup x).isSome`, on the same cells, with

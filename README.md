@@ -56,7 +56,7 @@ The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operat
 
 ## Limits and open questions
 
-The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization (cslib-frontier, commit 50d84f40) is not public as of December 15, 2026; once it is, their definitions must be connected to ours. We require correctness only on sequences of at most 2N operations with at most N distinct insertions; their hypothesis may be phrased differently.
+The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization is not public as of December 15, 2026: commit 50d84f40 of cslib-frontier, which the paper names, is the public base commit it builds on (an unrelated UC-signature change), and the proof files are not in the repository; once it is, their definitions must be connected to ours. We require correctness only on sequences of at most 2N operations with at most N distinct insertions; their hypothesis may be phrased differently.
 
 Open questions on which the reduction says nothing:
 
