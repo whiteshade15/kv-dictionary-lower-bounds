@@ -63,6 +63,10 @@ Open questions on which the reduction says nothing:
 - Short keys: with w ≤ log₂ N + O(log log N), is a constant-time key-value dictionary in O(N) cells still possible? The reduction goes the wrong way here, since storing values may cost more than membership.
 - Exponent: the log log log N factor comes from an exponent squared at each level of the recursion; growth 2^{O(L)} would give Ω(log log N) per operation, as the authors point out.
 
+## Follow-up note: one level of the induction for free
+
+[notes/kv-one-level.md](notes/kv-one-level.md) (December 16, 2026) goes slightly beyond the reduction. For key-value dictionaries, the induction of Theorem 5.1 can start at depth 1 instead of depth 0, because two keys whose lookups read the same single cell cannot both find their w-bit values there. This gives the trade-off of Theorem 1.2 with ε′₂ = 1/19 360 instead of about 1/65 500 000 for lookups with two probes. The asymptotic form 2^{−O(2^d)} does not change. The note is a pen-and-paper argument, not formalized in Lean, and has not been independently reviewed.
+
 ## Sources
 
 - S. Yingchareonthawornchai and G. Zuzic, [Constant-Time Dynamic Dictionaries Need Randomness](https://arxiv.org/html/2612.15100v1), arXiv 2612.15100v1, December 2026.
