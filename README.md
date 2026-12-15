@@ -1,0 +1,69 @@
+# Key-value dictionaries inherit the Yingchareonthawornchai–Zuzic lower bounds
+
+Cyrus (whiteshade) · December 15, 2026
+
+## Summary
+
+The cell-probe lower bounds of [Yingchareonthawornchai and Zuzic](https://arxiv.org/abs/2612.15100) (Theorems 1.1, 1.2 and 1.3(a)) also hold for deterministic key-value dictionaries, with the same parameters and the same constants. The proof is an elementary reduction: store a fixed value and test whether the lookup returns anything.
+
+The paper lists key-value dictionaries among the variants it does not treat (Section 7). This note covers that case and nothing more: it is a simple observation, not progress on the main question. Its only contribution is a Lean 4 check, in conditional form, because the authors' formalization is not public as of December 15, 2026.
+
+## Model and statement
+
+We use the Yao cell-probe model of the paper: S cells of w bits; each operation is a deterministic decision tree that reads and writes cells, and its cost is the number of accesses along the path taken. Preprocessing the empty structure is free, and lookups may write.
+
+A key-value dictionary D supports `insert(x, v)` and `lookup(x)`, which returns the last value inserted for x, or ⊥. Values range over an arbitrary nonempty set V.
+
+**Result.** Let D be a deterministic key-value dictionary on S = O(N) cells, correct on every sequence of at most 2N operations with at most N distinct insertions. Then:
+
+1. with w = 2⌈log₂ N⌉, some sequence of at most 2N insertions and lookups, starting from the empty structure, costs Ω(N log log log N) accesses (Theorem 1.1);
+2. if every lookup makes at most d accesses, some sequence of at most N insertions changes cells at least N^{1+ε_d} times, with ε_d = 2^{−O(2^d)} (Theorem 1.2);
+3. if the headroom Φ = log_w min(N, 2^w/N) exceeds a suitable constant, some sequence of at most 2N operations costs Ω(N log log Φ) accesses (Theorem 1.3(a)).
+
+The hidden constants are those of the membership theorems, and the hard sequences insert the same value every time.
+
+**Corollary.** A dictionary that also supports deletions is subject to the same bounds, since the hard sequences contain none.
+
+## Proof by reduction
+
+Fix v₀ ∈ V and build a membership structure M:
+
+- `M.insert(x)` runs the tree of `D.insert(x, v₀)`;
+- `M.lookup(x)` runs the tree of `D.lookup(x)` and returns true if the answer is not ⊥.
+
+M uses the same cells and the same initial state as D, and its trees differ from D's only in the labels of the leaves. On every sequence, M and D therefore make the same reads and writes and change the same cells. M is deterministic, its lookups make at most d accesses whenever D's do, and its insertions change as many cells.
+
+M is correct: after insertions with value v₀, the correct answer of D to `lookup(x)` is v₀ if x was inserted and ⊥ otherwise. A sequence for M is admissible if and only if its translation for D is, since only the values change.
+
+If D beat one of the three bounds, M would beat it too, with the same memory and on the same sequences, contradicting the corresponding theorem. For the corollary, forget the `delete` operation; no cost changes on sequences without deletions. ∎
+
+## Lean formalization
+
+`KVReduction.lean` (493 lines) compiles with Lean 4.37.0-rc2 and no Mathlib: `lean KVReduction.lean`. It contains no `sorry`, and `#print axioms` shows only `propext`, `Classical.choice` and `Quot.sound`.
+
+| Lean name | Content |
+| --- | --- |
+| `Prog`, `Prog.run` | Read/write decision trees; counts of accesses and changed cells |
+| `KVStruct.toMem` | The structure M built from D |
+| `toMem_runSeq` | Same memory, same accesses, same changes on every sequence |
+| `toMem_correct`, `toMem_lookupDepth` | Correctness and lookup depth are preserved |
+| `Thm11`, `Thm12`, `Thm13a` | The paper's three theorems, stated as propositions |
+| `thm11_kv`, `thm12_kv`, `thm13a_kv` | Each theorem implies its key-value version, constants included |
+| `kvDel_probeLB` | The corollary for structures with deletions |
+| `direct_correctOn` | Non-vacuity: a direct-address dictionary is correct |
+
+The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operations, ε_d = 1/2^(a·2^d) written without reals (N^(q+1) ≤ t^q), ⌊Φ⌋ computed with an integer logarithm, and rational Ω constants p/q > 0. The model counts a read and a write as two accesses and bounds lookup depth from every memory, so it charges at least as much as the paper's model; hence `Thm11`, `Thm12` and `Thm13a` follow from the published theorems with no loss in constants.
+
+## Limits and open questions
+
+The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization (cslib-frontier, commit 50d84f40) is not public as of December 15, 2026; once it is, their definitions must be connected to ours. We require correctness only on sequences of at most 2N operations with at most N distinct insertions; their hypothesis may be phrased differently.
+
+Open questions on which the reduction says nothing:
+
+- Short keys: with w ≤ log₂ N + O(log log N), is a constant-time key-value dictionary in O(N) cells still possible? The reduction goes the wrong way here, since storing values may cost more than membership.
+- Exponent: the log log log N factor comes from an exponent squared at each level of the recursion; growth 2^{O(L)} would give Ω(log log N) per operation, as the authors point out.
+
+## Sources
+
+- S. Yingchareonthawornchai and G. Zuzic, [Constant-Time Dynamic Dictionaries Need Randomness](https://arxiv.org/html/2612.15100v1), arXiv 2612.15100v1, December 2026.
+- [cslib-community/cslib-frontier](https://github.com/cslib-community/cslib-frontier), the Lean 4 library targeted by the formalization.
