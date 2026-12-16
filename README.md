@@ -84,6 +84,10 @@ Open questions on which the reduction says nothing:
 
 **Update (same day).** [notes/kv-two-probes.md](notes/kv-two-probes.md) supersedes the d = 2 figure above: in linear space, no key-value dictionary answers in two probes when w = 2⌈log₂ N⌉, so ε′₂ is moot. The same encoding argument gives a depth-2 base case for the induction (A″₂ = 22, hence A″₃ = 19 360), under a hypothesis on |U| strengthened by a factor 2^{w/3}, which shrinks the headroom to min(N, 2^{2w/3}/N). Also pen-and-paper and not independently reviewed.
 
+## Follow-up note: space for two probes
+
+[notes/kv-two-probes-space.md](notes/kv-two-probes-space.md) gives a matching construction: static two-probe key-value dictionaries need and can achieve Θ(√(uN/w)) cells when w = log₂u and u ≥ N^{1+ε} (for u = N², Θ(N^{1.5}/√log N)). The construction uses per-bucket regions and an isolating hash index that doubles as a mask; `sim/two_probe_construction.py` checks it on small instances. Pen-and-paper, not independently reviewed.
+
 ## Sources
 
 - S. Yingchareonthawornchai and G. Zuzic, [Constant-Time Dynamic Dictionaries Need Randomness](https://arxiv.org/html/2612.15100v1), arXiv 2612.15100v1, December 2026.
