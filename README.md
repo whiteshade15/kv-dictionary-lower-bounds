@@ -67,6 +67,8 @@ Open questions on which the reduction says nothing:
 
 [notes/kv-one-level.md](notes/kv-one-level.md) (December 16, 2026) goes slightly beyond the reduction. For key-value dictionaries, the induction of Theorem 5.1 can start at depth 1 instead of depth 0, because two keys whose lookups read the same single cell cannot both find their w-bit values there. This gives the trade-off of Theorem 1.2 with ε′₂ = 1/19 360 instead of about 1/65 500 000 for lookups with two probes. The asymptotic form 2^{−O(2^d)} does not change. The note is a pen-and-paper argument, not formalized in Lean, and has not been independently reviewed.
 
+**Update (same day).** [notes/kv-two-probes.md](notes/kv-two-probes.md) supersedes the d = 2 figure above: in linear space, no key-value dictionary answers in two probes when w = 2⌈log₂ N⌉, so ε′₂ is moot. The same encoding argument gives a depth-2 base case for the induction (A″₂ = 22, hence A″₃ = 19 360), under a hypothesis on |U| strengthened by a factor 2^{w/3}, which shrinks the headroom to min(N, 2^{2w/3}/N). Also pen-and-paper and not independently reviewed.
+
 ## Sources
 
 - S. Yingchareonthawornchai and G. Zuzic, [Constant-Time Dynamic Dictionaries Need Randomness](https://arxiv.org/html/2612.15100v1), arXiv 2612.15100v1, December 2026.
