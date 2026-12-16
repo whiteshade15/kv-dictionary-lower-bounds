@@ -20,7 +20,7 @@ Let w_h := w − ⌈log₂(14N)⌉ − ⌈log₂log₂(14N)⌉ − 2, let β be 
 4. **Contents.** Present key y stores v_y ⊕ j in cell base + h_j(y); the other region cells hold 0. Since j ∉ {v_y}, no occupied cell holds 0.
 5. **Lookup.** Read the header, then cell base + h_j(x). Content 0 means absent; otherwise the value is d ⊕ j. An absent key never lands on an occupied cell, because h_j isolates the present keys.
 
-**Existence of the family.** For a random h and k/r ≤ 1/2, P[h isolates P] ≥ (1 − k/r)^β ≥ e^{−2kβ/r} ≥ e^{−λ/2}, so the expected number of isolating indices is μ = 2^{w_h}e^{−λ/2} = 8β. By Chernoff, at most μ/2 ≥ k + 1 of them fail to appear with probability e^{−μ/8} = e^{−β}, and a union bound over the at most 2^β sets P succeeds. With k + 1 isolating indices, the k values block at most k of them, so a valid j exists.
+**Existence of the family.** For a random h and k/r ≤ 1/2, P[h isolates P] ≥ (1 − k/r)^β ≥ e^{−2kβ/r} ≥ e^{−λ/2}, so the expected number of isolating indices is μ = 2^{w_h}e^{−λ/2} = 8β. By Chernoff, fewer than μ/2 = 4β ≥ k + 1 isolating indices occur with probability at most e^{−μ/8} = e^{−β}, and a union bound over the at most 2^β sets P succeeds. With k + 1 isolating indices, the k values block at most k of them, so a valid j exists.
 
 **Space.** S ≤ u/β + 11Nβ/λ + 3N + 2. With β ≈ √(uλ/N), S ≤ 12√(uN/λ) + 3N + 2. For w = log₂u and u ≥ N^{1+ε}, λ ≈ ln 2·log₂(u/N) = Θ(w). For u = N², w = 2⌈log₂ N⌉, λ ≈ 0.69·log₂ N.
 
