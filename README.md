@@ -88,6 +88,10 @@ Open questions on which the reduction says nothing:
 
 [notes/kv-two-probes-space.md](notes/kv-two-probes-space.md) gives a matching construction: static two-probe key-value dictionaries need and can achieve Θ(√(uN/w)) cells when w = log₂u and u ≥ N^{1+ε} (for u = N², Θ(N^{1.5}/√log N)). The construction uses per-bucket regions and an isolating hash index that doubles as a mask; `sim/two_probe_construction.py` checks it on small instances. Pen-and-paper, not independently reviewed.
 
+## Follow-up note: updates
+
+[notes/kv-two-probes-dynamic.md](notes/kv-two-probes-dynamic.md) treats insertions and deletions. Against an oblivious adversary, with buckets formed through a secret random permutation, a two-probe key-value dictionary keeps the static space Θ(√(uN/w)) with O(1) expected amortized cell probes per update; with contiguous buckets the same construction only gives update time O(t) for space O(√(uN/t)). An adaptive adversary that sees the hash index forces a rebuild on every update, so the deterministic case stays open. Simulators: `sim/dynamic_two_probe.py`, `sim/dynamic_tests.py`, `sim/random_buckets.py`, `sim/adaptive_adversary.py`. Pen-and-paper, not independently reviewed.
+
 ## Sources
 
 - S. Yingchareonthawornchai and G. Zuzic, [Constant-Time Dynamic Dictionaries Need Randomness](https://arxiv.org/html/2612.15100v1), arXiv 2612.15100v1, December 2026.
