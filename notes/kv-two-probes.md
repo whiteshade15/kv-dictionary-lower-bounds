@@ -25,6 +25,14 @@ The first probe of Lookup(x) reads a cell a(x) that depends only on x, so cells 
 
 With membership, the second cell can hold a fingerprint that rejects absent keys. With a w-bit value it has no room left, which is the only place where values are used.
 
+## Part 1b: arbitrary space
+
+Taking m = w keys per header instead of 3 gives a threshold for any number S of cells. **Theorem.** A static key-value dictionary on a universe of u keys, with S cells of w bits and w-bit values, that answers every lookup with at most 2 adaptive probes for every set of N keys, satisfies u < 90·w·S²/N (for large N and u ≥ 8S).
+
+*Proof sketch.* Cut buckets into chunks of t = ⌊u/(8S)⌋ ≥ u/(16S) keys (at least 3S chunks remain), choose N/m chunks and m keys in each, with uniform values. Encode the nonempty buckets, their headers, the set O of second cells and its contents. Dividing by N, log₂(t/m) − log₂(eS/N) ≤ (w + log₂(e/3))/m + o(1); with m = w this gives u ≤ 32e·w·S²/N·(1 + o(1)).
+
+Consequences: for u = N², two probes need S = Ω(N^{1.5}/√log N) cells; in linear space S = CN they are impossible as soon as w ≥ log₂N + 2log₂C + log₂w + 7. Between N^{1.5} and N² cells (for u = N²) the question is open. The injectivity of the encoding is formalized in `TwoProbe.lean`.
+
 ## Part 2: a depth-2 base case
 
 Notation and model are those of Sections 2–5 of the paper, with the key-value schemes, validity and spoiled keys E of [kv-one-level.md](kv-one-level.md).

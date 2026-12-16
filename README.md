@@ -54,6 +54,21 @@ If D beat one of the three bounds, M would beat it too, with the same memory and
 
 The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operations, ε_d = 1/2^(a·2^d) written without reals (N^(q+1) ≤ t^q), ⌊Φ⌋ computed with an integer logarithm, and rational Ω constants p/q > 0. The model counts a read and a write as two accesses and bounds lookup depth from every memory, so it charges at least as much as the paper's model; hence `Thm11`, `Thm12` and `Thm13a` follow from the published theorems with no loss in constants.
 
+### Two-probe lookups
+
+`TwoProbe.lean` (190 lines, same toolchain, no Mathlib, no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`) formalizes the core of the two-probe argument of [notes/kv-two-probes.md](notes/kv-two-probes.md).
+
+| Lean name | Content |
+| --- | --- |
+| `Scheme`, `Scheme.lookup` | Static two-probe key-value schemes: first cell `a x`, second cell `b x c`, answer `ans x c d` |
+| `Scheme.code` | Header contents of the present keys and contents of the second cells they read |
+| `decode_code` | The decoder recovers the set and the values from the code alone |
+| `code_injective` | Two correct memories with the same code have the same set and values |
+| `length_le_of_injOn` | Pigeonhole on lists |
+| `no_two_probe_dictionary` | If a family of inputs is larger than the list of admissible codes, some input has no correct memory |
+
+The binomial counting that compares the family with the admissible codes (the threshold u < 90·w·S²/N) is on paper only.
+
 ## Limits and open questions
 
 The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization is not public as of December 15, 2026: commit 50d84f40 of cslib-frontier, which the paper names, is the public base commit it builds on (an unrelated UC-signature change), and the proof files are not in the repository; once it is, their definitions must be connected to ours. We require correctness only on sequences of at most 2N operations with at most N distinct insertions; their hypothesis may be phrased differently.
