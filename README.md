@@ -56,7 +56,7 @@ The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operat
 
 ### Two-probe lookups
 
-`TwoProbe.lean` (190 lines, same toolchain, no Mathlib, no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`) formalizes the core of the two-probe argument of [notes/kv-two-probes.md](notes/kv-two-probes.md).
+`TwoProbe.lean` (968 lines, same toolchain, no Mathlib, no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`) formalizes the core of the two-probe argument of [notes/kv-two-probes.md](notes/kv-two-probes.md).
 
 | Lean name | Content |
 | --- | --- |
@@ -66,8 +66,12 @@ The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operat
 | `code_injective` | Two correct memories with the same code have the same set and values |
 | `length_le_of_injOn` | Pigeonhole on lists |
 | `no_two_probe_dictionary` | If a family of inputs is larger than the list of admissible codes, some input has no correct memory |
+| `Cnt.P`, `Cnt.enc_lt`, `Cnt.enc_inj` | Exact count of the partial maps from `S` cells to `b` values with at most `k` defined entries, by an explicit numbering |
+| `no_two_probe_count` | A family whose members have at most `n` keys in at most `h` buckets has more than `P(2^w, S, h) · P(2^w, S, n)` members only if some member has no correct memory |
+| `Fam.family`, `Fam.length_family` | The hard family (choose `g` chunks, `m` keys in each, any values) has exactly `C(#chunks, g) · C(t, m)^g · 2^{w·g·m}` members |
+| `Fam.no_two_probe_chunks` | If `P(2^w, S, g) · P(2^w, S, g·m) < C(#chunks, g) · C(t, m)^g · 2^{w·g·m}`, some set of `g·m` keys with some values has no correct two-probe memory |
 
-The binomial counting that compares the family with the admissible codes (the threshold u < 90·w·S²/N) is on paper only.
+The counting is exact and formal. Two steps remain on paper: cutting the buckets into chunks of `t` keys, and the binomial estimates that turn the inequality above into the threshold u < 90·w·S²/N.
 
 ## Limits and open questions
 
