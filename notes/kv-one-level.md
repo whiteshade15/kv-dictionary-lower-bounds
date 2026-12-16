@@ -2,6 +2,8 @@
 
 Cyrus (whiteshade) · December 16, 2026 · draft, not yet independently reviewed
 
+> **Update.** For d = 2 this note is superseded by [kv-two-probes.md](kv-two-probes.md): two-probe key-value dictionaries do not exist in linear space for w = 2⌈log₂ N⌉, and the induction can start at depth 2.
+
 ## Summary
 
 Section 7 of Yingchareonthawornchai and Zuzic, *Constant-Time Dynamic Dictionaries Need Randomness* (arXiv 2612.15100), remarks that for dictionaries storing a w-bit value with each key, "collisions of two keys are already an obstacle, and one can hope for better exponents". This note makes a small step in that direction. For key-value dictionaries, the induction of Theorem 5.1 can start at depth 1 instead of depth 0, with A′₁ = 11 in place of A₁ = 640. With A′_L = 40·A′_{L−1}² afterwards, the trade-off of Theorem 1.2 holds for key-value dictionaries with ε′_d = 1/(4A′_d). For d = 2 this gives ε′₂ = 1/19 360 instead of ε₂ ≈ 1/65 500 000.
