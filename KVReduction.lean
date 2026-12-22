@@ -38,23 +38,28 @@ inductive Prog (S w : Nat) (α : Type) where
   | read : Fin S → (Word w → Prog S w α) → Prog S w α
   | write : Fin S → Word w → Prog S w α → Prog S w α
 
-/-- Outcome of running an operation: its answer, the new memory, the number of probes
-(reads and writes) and the number of writes that change a cell. -/
+/-- Number of cells whose contents differ between two memories. An operation changes a cell
+if its content after the operation differs from its content before (Section 2.1 of the
+paper), so a cell that is overwritten and then restored does not count. -/
+def Mem.changed {S w : Nat} (m m' : Mem S w) : Nat :=
+  (List.finRange S).countP fun i => m i != m' i
+
+/-- Outcome of running an operation: its answer, the new memory and the number of probes
+(reads and writes). -/
 structure Result (S w : Nat) (α : Type) where
   out : α
   mem : Mem S w
   probes : Nat
-  changes : Nat
 
 /-- Execution of a decision tree on a memory. -/
 def Prog.run {S w : Nat} {α : Type} : Prog S w α → Mem S w → Result S w α
-  | .ret a, m => ⟨a, m, 0, 0⟩
+  | .ret a, m => ⟨a, m, 0⟩
   | .read i k, m =>
       let r := (k (m i)).run m
-      ⟨r.out, r.mem, r.probes + 1, r.changes⟩
+      ⟨r.out, r.mem, r.probes + 1⟩
   | .write i v p, m =>
       let r := p.run (m.set i v)
-      ⟨r.out, r.mem, r.probes + 1, r.changes + (if m i = v then 0 else 1)⟩
+      ⟨r.out, r.mem, r.probes + 1⟩
 
 /-- Post-processing of the answer at the leaves; the probes are unchanged. -/
 def Prog.map {S w : Nat} {α β : Type} (f : α → β) : Prog S w α → Prog S w β
@@ -62,10 +67,10 @@ def Prog.map {S w : Nat} {α β : Type} (f : α → β) : Prog S w α → Prog S
   | .read i k => .read i (fun x => (k x).map f)
   | .write i v p => .write i v (p.map f)
 
-/-- Mapping the answer changes neither the memory, nor the probes, nor the cell changes. -/
+/-- Mapping the answer changes neither the memory nor the probes. -/
 theorem Prog.run_map {S w : Nat} {α β : Type} (f : α → β) (p : Prog S w α) (m : Mem S w) :
     (p.map f).run m =
-      ⟨f (p.run m).out, (p.run m).mem, (p.run m).probes, (p.run m).changes⟩ := by
+      ⟨f (p.run m).out, (p.run m).mem, (p.run m).probes⟩ := by
   induction p generalizing m with
   | ret a => rfl
   | read i k ih => simp only [Prog.map, Prog.run, ih]
@@ -99,8 +104,8 @@ theorem forget_withValue {w : Nat} {V : Type} (v₀ : V) (ops : List (Op w)) :
   | nil => rfl
   | cons o ops ih => cases o <;> simp [Op.withValue, KVOp.forget, ih]
 
-/-- Totals over a sequence: final memory, all probes, cell changes made by insertions,
-and the answers of the lookups in order. -/
+/-- Totals over a sequence: final memory, all probes, cells changed by each insertion
+(before against after, summed over the insertions), and the answers of the lookups in order. -/
 structure SeqResult (S w : Nat) (β : Type) where
   mem : Mem S w
   probes : Nat
@@ -132,7 +137,7 @@ def MemStruct.runSeq {S w : Nat} (M : MemStruct S w) :
   | .ins x :: ops, m =>
       let r := (M.insert x).run m
       let s := M.runSeq ops r.mem
-      ⟨s.mem, r.probes + s.probes, r.changes + s.insChanges, s.answers⟩
+      ⟨s.mem, r.probes + s.probes, m.changed r.mem + s.insChanges, s.answers⟩
   | .look x :: ops, m =>
       let r := (M.lookup x).run m
       let s := M.runSeq ops r.mem
@@ -144,7 +149,7 @@ def KVStruct.runSeq {S w : Nat} {V : Type} (D : KVStruct S w V) :
   | .ins x v :: ops, m =>
       let r := (D.insert x v).run m
       let s := D.runSeq ops r.mem
-      ⟨s.mem, r.probes + s.probes, r.changes + s.insChanges, s.answers⟩
+      ⟨s.mem, r.probes + s.probes, m.changed r.mem + s.insChanges, s.answers⟩
   | .look x :: ops, m =>
       let r := (D.lookup x).run m
       let s := D.runSeq ops r.mem
@@ -169,8 +174,8 @@ def specKV {w : Nat} {V : Type} : List (KVOp w V) → List (Word w × V) → Lis
   | .ins x v :: ops, s => specKV ops ((x, v) :: s)
   | .look x :: ops, s => kvFind x s :: specKV ops s
 
-/-- Correct on every admissible sequence (e.g. at most `2N` operations, at most `N`
-distinct insertions), starting from the empty structure. -/
+/-- Correct on every admissible sequence (e.g. at most `N` insertions, all
+distinct), starting from the empty structure. -/
 def MemStruct.CorrectOn {S w : Nat} (M : MemStruct S w) (Adm : List (Op w) → Prop) : Prop :=
   ∀ ops, Adm ops → (M.runSeq ops M.init).answers = specMem ops []
 
@@ -342,19 +347,34 @@ def insKeys {w : Nat} : List (Op w) → List (Word w)
   | .ins x :: ops => x :: insKeys ops
   | .look _ :: ops => insKeys ops
 
-/-- Sequences a structure for `N` keys must handle: at most `N` insertions, all distinct,
-and at most `2N` operations. The structure is required to be correct on all of them. -/
-def AdmN {w : Nat} (N : Nat) (ops : List (Op w)) : Prop :=
-  ops.length ≤ 2 * N ∧ insCount ops ≤ N ∧ (insKeys ops).Nodup
+/-- Sequences a structure for `N` keys must answer correctly (Section 2.1 of the paper): at
+most `N` insertions, all distinct. The number of lookups is not bounded. -/
+def CapN {w : Nat} (N : Nat) (ops : List (Op w)) : Prop :=
+  insCount ops ≤ N ∧ (insKeys ops).Nodup
 
-/-- Hard sequences of Theorems 1.1 and 1.3(a): insertions and lookups, at most `2N`
-operations, distinct insertions. -/
+/-- Hard sequences of Theorems 1.1 and 1.3(a): within capacity, and at most `2N`
+operations. -/
 def Hard2N {w : Nat} (N : Nat) (ops : List (Op w)) : Prop :=
-  ops.length ≤ 2 * N ∧ (insKeys ops).Nodup
+  ops.length ≤ 2 * N ∧ CapN N ops
 
 /-- Hard sequences of Theorem 1.2: at most `N` operations, all insertions, distinct. -/
 def HardIns {w : Nat} (N : Nat) (ops : List (Op w)) : Prop :=
   ops.length ≤ N ∧ insCount ops = ops.length ∧ (insKeys ops).Nodup
+
+/-- Hard sequences stay within the capacity on which structures are required to be correct. -/
+theorem Hard2N.capN {w N : Nat} {ops : List (Op w)} (h : Hard2N N ops) : CapN N ops := h.2
+
+theorem HardIns.capN {w N : Nat} {ops : List (Op w)} (h : HardIns N ops) : CapN N ops :=
+  ⟨by rw [h.2.1]; exact h.1, h.2.2⟩
+
+/-- Regression: three distinct insertions exceed the capacity `N = 2`. -/
+example : ¬ Hard2N 2 [.ins (0 : Word 2), .ins 1, .ins 2] := by
+  intro h; have := h.2.1; simp [insCount] at this
+
+/-- Regression: writing `1` then `0` into a cell holding `0` changes no cell. -/
+example : let m : Mem 1 1 := fun _ => 0
+    let r := (Prog.write 0 1 (.write 0 0 (.ret ()))).run m
+    r.probes = 2 ∧ m.changed r.mem = 0 := by decide
 
 /-- `⌊log₂ log₂ log₂ N⌋`, up to the floors. -/
 def lll (N : Nat) : Nat := Nat.log2 (Nat.log2 (Nat.log2 N))
@@ -370,13 +390,13 @@ Constants in `Ω(·)` are positive rationals `p / q`; `Ω(N f(N))` reads
 /-- Theorem 1.1 (membership), as a proposition. -/
 def Thm11 : Prop :=
   ∀ C : Nat, ∃ p q : Nat, 0 < p ∧ 0 < q ∧ ∃ N₀, ∀ N, N₀ ≤ N → ∀ S, S ≤ C * N →
-    MemProbeLB S (wQuad N) (AdmN N) (Hard2N N) (fun t => p * N * lll N ≤ q * t)
+    MemProbeLB S (wQuad N) (CapN N) (Hard2N N) (fun t => p * N * lll N ≤ q * t)
 
 /-- Theorem 1.1 for key-value dictionaries, with any value type. -/
 def Thm11KV : Prop :=
   ∀ C : Nat, ∃ p q : Nat, 0 < p ∧ 0 < q ∧ ∃ N₀, ∀ N, N₀ ≤ N → ∀ S, S ≤ C * N →
     ∀ (V : Type) (_ : V),
-      KVProbeLB S (wQuad N) V (AdmN N) (Hard2N N) (fun t => p * N * lll N ≤ q * t)
+      KVProbeLB S (wQuad N) V (CapN N) (Hard2N N) (fun t => p * N * lll N ≤ q * t)
 
 theorem thm11_kv (h : Thm11) : Thm11KV := by
   intro C
@@ -387,12 +407,12 @@ theorem thm11_kv (h : Thm11) : Thm11KV := by
 `N^{1+ε_d} ≤ t` is written `N ^ (q_d + 1) ≤ t ^ q_d`. -/
 def Thm12 : Prop :=
   ∃ a : Nat, ∀ C d : Nat, 1 ≤ d → ∃ N₀, ∀ N, N₀ ≤ N → ∀ S, S ≤ C * N →
-    MemChangeLB S (wQuad N) d (AdmN N) (HardIns N)
+    MemChangeLB S (wQuad N) d (CapN N) (HardIns N)
       (fun t => N ^ (2 ^ (a * 2 ^ d) + 1) ≤ t ^ 2 ^ (a * 2 ^ d))
 
 def Thm12KV : Prop :=
   ∃ a : Nat, ∀ C d : Nat, 1 ≤ d → ∃ N₀, ∀ N, N₀ ≤ N → ∀ S, S ≤ C * N →
-    ∀ (V : Type) (_ : V), KVChangeLB S (wQuad N) d V (AdmN N) (HardIns N)
+    ∀ (V : Type) (_ : V), KVChangeLB S (wQuad N) d V (CapN N) (HardIns N)
       (fun t => N ^ (2 ^ (a * 2 ^ d) + 1) ≤ t ^ 2 ^ (a * 2 ^ d))
 
 theorem thm12_kv (h : Thm12) : Thm12KV := by
@@ -406,13 +426,13 @@ theorem thm12_kv (h : Thm12) : Thm12KV := by
 def Thm13a : Prop :=
   ∀ C : Nat, ∃ K p q : Nat, 0 < p ∧ 0 < q ∧ ∀ N w, N ≤ 2 ^ w → K ≤ phiFloor N w →
     ∀ S, S ≤ C * N →
-      MemProbeLB S w (AdmN N) (Hard2N N)
+      MemProbeLB S w (CapN N) (Hard2N N)
         (fun t => p * N * Nat.log2 (Nat.log2 (phiFloor N w)) ≤ q * t)
 
 def Thm13aKV : Prop :=
   ∀ C : Nat, ∃ K p q : Nat, 0 < p ∧ 0 < q ∧ ∀ N w, N ≤ 2 ^ w → K ≤ phiFloor N w →
     ∀ S, S ≤ C * N → ∀ (V : Type) (_ : V),
-      KVProbeLB S w V (AdmN N) (Hard2N N)
+      KVProbeLB S w V (CapN N) (Hard2N N)
         (fun t => p * N * Nat.log2 (Nat.log2 (phiFloor N w)) ≤ q * t)
 
 theorem thm13a_kv (h : Thm13a) : Thm13aKV := by

@@ -14,7 +14,7 @@ We use the Yao cell-probe model of the paper: S cells of w bits; each operation 
 
 A key-value dictionary D supports `insert(x, v)` and `lookup(x)`, which returns the last value inserted for x, or ⊥. Values range over an arbitrary nonempty set V.
 
-**Result.** Let D be a deterministic key-value dictionary on S = O(N) cells, correct on every sequence of at most 2N operations with at most N distinct insertions. Then:
+**Result.** Let D be a deterministic key-value dictionary on S = O(N) cells, correct on every sequence with at most N insertions, all distinct. The hard sequences below also stay within this capacity. Then:
 
 1. with w = 2⌈log₂ N⌉, some sequence of at most 2N insertions and lookups, starting from the empty structure, costs Ω(N log log log N) accesses (Theorem 1.1);
 2. if every lookup makes at most d accesses, some sequence of at most N insertions changes cells at least N^{1+ε_d} times, with ε_d = 2^{−O(2^d)} (Theorem 1.2);
@@ -39,11 +39,13 @@ If D beat one of the three bounds, M would beat it too, with the same memory and
 
 ## Lean formalization
 
-`KVReduction.lean` (493 lines) compiles with Lean 4.37.0-rc2 and no Mathlib: `lean KVReduction.lean`. It contains no `sorry`, and `#print axioms` shows only `propext`, `Classical.choice` and `Quot.sound`.
+`KVReduction.lean` (513 lines) compiles with Lean 4.37.0-rc2 and no Mathlib: `lean KVReduction.lean`. It contains no `sorry`, and `#print axioms` shows only `propext`, `Classical.choice` and `Quot.sound`.
 
 | Lean name | Content |
 | --- | --- |
-| `Prog`, `Prog.run` | Read/write decision trees; counts of accesses and changed cells |
+| `Prog`, `Prog.run` | Read/write decision trees; counts of accesses |
+| `Mem.changed` | Number of cells that differ before and after an operation |
+| `CapN`, `Hard2N`, `HardIns` | Capacity (at most N distinct insertions) and the hard sequences, which respect it |
 | `KVStruct.toMem` | The structure M built from D |
 | `toMem_runSeq` | Same memory, same accesses, same changes on every sequence |
 | `toMem_correct`, `toMem_lookupDepth` | Correctness and lookup depth are preserved |
@@ -52,7 +54,7 @@ If D beat one of the three bounds, M would beat it too, with the same memory and
 | `kvDel_probeLB` | The corollary for structures with deletions |
 | `direct_correctOn` | Non-vacuity: a direct-address dictionary is correct |
 
-The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operations, ε_d = 1/2^(a·2^d) written without reals (N^(q+1) ≤ t^q), ⌊Φ⌋ computed with an integer logarithm, and rational Ω constants p/q > 0. The model counts a read and a write as two accesses and bounds lookup depth from every memory, so it charges at least as much as the paper's model; hence `Thm11`, `Thm12` and `Thm13a` follow from the published theorems with no loss in constants.
+The statements are concrete: w = 2⌈log₂ N⌉, sequences of at most 2N operations, ε_d = 1/2^(a·2^d) written without reals (N^(q+1) ≤ t^q), ⌊Φ⌋ computed with an integer logarithm, and rational Ω constants p/q > 0. As in Section 2.1 of the paper, structures must be correct on every sequence of at most N distinct insertions, with no bound on the number of lookups; reads and writes each count as one access; and a cell counts as changed by an insertion only if its content differs before and after it. Lookup depth is bounded from every memory. The transfer from membership to key-value loses nothing in the constants.
 
 ### Two-probe lookups
 
@@ -75,7 +77,9 @@ The counting is exact and formal. Two steps remain on paper: cutting the buckets
 
 ## Limits and open questions
 
-The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization is not public as of December 15, 2026: commit 50d84f40 of cslib-frontier, which the paper names, is the public base commit it builds on (an unrelated UC-signature change), and the proof files are not in the repository; once it is, their definitions must be connected to ours. We require correctness only on sequences of at most 2N operations with at most N distinct insertions; their hypothesis may be phrased differently.
+The formal result is conditional: the paper's three theorems are hypotheses. The authors' formalization is not public as of December 15, 2026: commit 50d84f40 of cslib-frontier, which the paper names, is the public base commit it builds on (an unrelated UC-signature change), and the proof files are not in the repository; once it is, their definitions must be connected to ours.
+
+**Correction (December 22, 2026).** Earlier versions of `KVReduction.lean` stated the bounds too loosely in three places: the hard sequences of Theorems 1.1 and 1.3(a) could exceed N insertions; cell changes counted every changing write instead of comparing memory before and after each insertion; and correctness was required only on sequences of at most 2N operations. The first two were reported by skishore23 in [cslib-frontier#17581](https://github.com/cslib-community/cslib-frontier/issues/17581). The reduction itself is unchanged, and both reported examples are now checked in the file.
 
 Open questions on which the reduction says nothing:
 
