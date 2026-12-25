@@ -1,6 +1,6 @@
 # Key-value dictionaries: two probes are impossible, and the induction can start at depth 2
 
-Cyrus (whiteshade) · December 16, 2026 · draft, not yet independently reviewed
+Cyrus White (whiteshade15) · December 16, 2026 · draft, not yet independently reviewed
 
 ## Summary
 
@@ -67,4 +67,4 @@ False positives cost only log₂(ΛN) bits per key and are paid for by the room 
 
 Drafted with the help of an AI assistant (Claude) and checked against the text of arXiv 2612.15100v1; not yet reviewed by an independent expert. Comments and corrections welcome.
 
-— Cyrus (whiteshade)
+— Cyrus White (whiteshade15)

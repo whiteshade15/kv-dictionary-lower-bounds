@@ -1,6 +1,6 @@
 # Key-value dictionaries inherit the Yingchareonthawornchai–Zuzic lower bounds
 
-Cyrus (whiteshade) · December 15, 2026
+Cyrus White (whiteshade15) · December 15, 2026
 
 ## Summary
 

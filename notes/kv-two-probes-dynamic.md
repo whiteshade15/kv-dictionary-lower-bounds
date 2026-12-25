@@ -1,6 +1,6 @@
 # Dynamic two-probe key-value dictionaries: the static space bound with O(1) expected updates
 
-*Cyrus (whiteshade), with AI assistance (Claude). Working note, not peer-reviewed. December 2026.*
+*Cyrus White (whiteshade15), with AI assistance (Claude). Working note, not peer-reviewed. December 2026.*
 
 ## Setting
 

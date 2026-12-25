@@ -1,6 +1,6 @@
 # Two-probe key-value dictionaries: the space is Θ(√(uN/w))
 
-Cyrus (whiteshade) · December 16, 2026 · draft, not yet independently reviewed
+Cyrus White (whiteshade15) · December 16, 2026 · draft, not yet independently reviewed
 
 ## Summary
 
@@ -36,4 +36,4 @@ Let w_h := w − ⌈log₂(14N)⌉ − ⌈log₂log₂(14N)⌉ − 2, let β be 
 
 Drafted with the help of an AI assistant (Claude); not yet reviewed by an independent expert. Comments and corrections welcome.
 
-— Cyrus (whiteshade)
+— Cyrus White (whiteshade15)
